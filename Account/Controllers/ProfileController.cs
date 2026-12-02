@@ -26,7 +26,7 @@ public class ProfileController(AppDbContext dbContext, ILogger<ProfileController
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> SelectGroup(string groupId)
+    public async Task<IActionResult> SelectGroup(string groupId, int subgroup = 0)
     {
         var user = await dbContext.Users.FindAsync(
             User.FindFirstValue(ClaimTypes.NameIdentifier));
@@ -45,6 +45,7 @@ public class ProfileController(AppDbContext dbContext, ILogger<ProfileController
             return BadRequest();
 
         user.MainGroupId = groupId;
+        user.MainSubGroup = subgroup;
 
         try
         {
@@ -58,11 +59,12 @@ public class ProfileController(AppDbContext dbContext, ILogger<ProfileController
         }
     }
 
-    [HttpPost("[action]")]
+    [HttpPut("[action]")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> AddOptGroup(string optGroupId)
+    public async Task<IActionResult> SetMainSubgroup(int subgroup)
     {
         var user = await dbContext.Users.FindAsync(
             User.FindFirstValue(ClaimTypes.NameIdentifier));
@@ -70,7 +72,40 @@ public class ProfileController(AppDbContext dbContext, ILogger<ProfileController
         if (user == null)
             return Unauthorized();
 
-        await dbContext.UserOpts.AddAsync(new UserOpt { UserId = user.Id, OptGroupId = optGroupId });
+        if (user.MainGroupId == null)
+            return BadRequest(ProblemDetailsFactory.CreateProblemDetails(
+                HttpContext,
+                StatusCodes.Status400BadRequest,
+                title: "Main group not selected",
+                detail: "Select a main group before setting its subgroup."));
+
+        user.MainSubGroup = subgroup;
+
+        try
+        {
+            var res = await dbContext.SaveChangesAsync();
+            return res > 0 ? Ok() : StatusCode(StatusCodes.Status500InternalServerError);
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e, "Error while setting main subgroup for user {UserId}", user.Id);
+            return StatusCode(StatusCodes.Status500InternalServerError);
+        }
+    }
+
+    [HttpPost("[action]")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> AddOptGroup(string optGroupId, int subgroup = 0)
+    {
+        var user = await dbContext.Users.FindAsync(
+            User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+        if (user == null)
+            return Unauthorized();
+
+        await dbContext.UserOpts.AddAsync(new UserOpt { UserId = user.Id, OptGroupId = optGroupId, Subgroup = subgroup });
 
         try
         {
@@ -89,6 +124,42 @@ public class ProfileController(AppDbContext dbContext, ILogger<ProfileController
         catch (Exception e)
         {
             logger.LogError(e, "Error while adding optional group {OptGroupId} for user {UserId}", optGroupId, user.Id);
+            return StatusCode(StatusCodes.Status500InternalServerError);
+        }
+    }
+
+    [HttpPut("[action]")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> SetOptSubgroup(string optGroupId, int subgroup)
+    {
+        var user = await dbContext.Users
+            .Include(u => u.UserOpts)
+            .FirstOrDefaultAsync(u => u.Id == User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+        if (user == null)
+            return Unauthorized();
+
+        var userOpt = user.UserOpts.FirstOrDefault(opt => opt.OptGroupId == optGroupId);
+        if (userOpt == null)
+            return NotFound(ProblemDetailsFactory.CreateProblemDetails(
+                HttpContext,
+                StatusCodes.Status404NotFound,
+                title: "Optional group not found",
+                detail: "The user is not subscribed to this optional group."));
+
+        userOpt.Subgroup = subgroup;
+
+        try
+        {
+            var res = await dbContext.SaveChangesAsync();
+            return res > 0 ? Ok() : StatusCode(StatusCodes.Status500InternalServerError);
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e, "Error while setting subgroup for optional group {OptGroupId} and user {UserId}", optGroupId, user.Id);
             return StatusCode(StatusCodes.Status500InternalServerError);
         }
     }

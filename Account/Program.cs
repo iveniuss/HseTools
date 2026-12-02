@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
-
 using Account.Models;
+using Account.Services;
 using Scalar.AspNetCore;
 
 namespace Account;
@@ -11,9 +11,12 @@ public class Program
     public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
-        
+
         builder.Services.AddDbContext<AppDbContext>(options =>
             options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+        builder.Services.AddHttpClient<ScheduleApiService>(options =>
+            options.BaseAddress = new Uri(builder.Configuration["ScheduleApiUrl"]));
 
         builder.Services
             .AddIdentity<User, IdentityRole>(options =>
@@ -45,11 +48,11 @@ public class Program
 
         builder.Services.AddAuthorization();
         builder.Services.AddControllers();
-        
+
         builder.Services.AddOpenApi();
 
         var app = builder.Build();
-        
+
         if (app.Environment.IsDevelopment())
         {
             app.MapOpenApi();

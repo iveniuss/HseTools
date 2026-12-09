@@ -197,4 +197,31 @@ public class ProfileController(AppDbContext dbContext, ILogger<ProfileController
             return StatusCode(StatusCodes.Status500InternalServerError);
         }
     }
+
+    [HttpPut("[action]")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> SetDeadlinesInfo([FromBody] DeadlinesInfoRequest request)
+    {
+        var user = await dbContext.Users.FindAsync(
+            User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+        if (user == null)
+            return Unauthorized();
+
+        user.DeadlinesUserId = request.userId;
+        user.DeadlinesAuthToken = request.authToken;
+
+        try
+        {
+            var res = await dbContext.SaveChangesAsync();
+            return Ok();
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e, "Error while setting deadlines info for user {UserId}", user.Id);
+            return StatusCode(StatusCodes.Status500InternalServerError);
+        }
+    }
 }

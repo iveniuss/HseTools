@@ -15,6 +15,7 @@ public class Program
         builder.Services.AddOpenApi();
         
         builder.Services.AddControllers();
+        builder.Services.AddCors();
         builder.Services.AddHttpClient<Services.DeadlineParser>();
         builder.Services.AddSingleton<Services.CourseNamesProvider>();
         
@@ -40,6 +41,17 @@ public class Program
             ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
         });
         
+        if (app.Environment.IsDevelopment())
+        {
+            app.UseCors(policy => policy
+                .SetIsOriginAllowed(origin =>
+                    Uri.TryCreate(origin, UriKind.Absolute, out var uri) &&
+                    uri.Scheme is "http" or "https" &&
+                    uri.Host == "localhost")
+                .AllowAnyHeader()
+                .AllowAnyMethod());
+        }
+
         app.UseRateLimiter();
         app.MapControllers();
 

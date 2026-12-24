@@ -48,6 +48,7 @@ public class Program
 
         builder.Services.AddAuthorization();
         builder.Services.AddControllers();
+        builder.Services.AddCors();
 
         builder.Services.AddOpenApi();
 
@@ -60,6 +61,18 @@ public class Program
         }
 
         app.UseHttpsRedirection();
+
+        if (app.Environment.IsDevelopment())
+        {
+            app.UseCors(policy => policy
+                .SetIsOriginAllowed(origin =>
+                    Uri.TryCreate(origin, UriKind.Absolute, out var uri) &&
+                    uri.Scheme is "http" or "https" &&
+                    uri.Host == "localhost")
+                .AllowAnyHeader()
+                .AllowAnyMethod()
+                .AllowCredentials());
+        }
 
         app.UseAuthentication();
         app.UseAuthorization();

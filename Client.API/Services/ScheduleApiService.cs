@@ -1,7 +1,7 @@
-using Account.Models;
+using Client.API.Models;
 using Microsoft.AspNetCore.WebUtilities;
 
-namespace Account.Services;
+namespace Client.API.Services;
 
 public class ScheduleApiService(HttpClient httpClient)
 {

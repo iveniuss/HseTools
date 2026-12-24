@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Account.DTOs;
+namespace Client.API.DTOs;
 
 public record LoginResponse(
     [property: JsonConverter(typeof(JsonStringEnumConverter<LoginError>))]

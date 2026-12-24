@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Account.Models;
+namespace Client.API.Models;
 
 public class OptGroup
 {

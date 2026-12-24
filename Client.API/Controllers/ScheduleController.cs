@@ -1,11 +1,11 @@
 using System.Security.Claims;
-using Account.Models;
-using Account.Services;
+using Client.API.Models;
+using Client.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace Account.Controllers;
+namespace Client.API.Controllers;
 
 [ApiController]
 [Route("[controller]")]

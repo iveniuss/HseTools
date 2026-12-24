@@ -1,10 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
-using Account.Models;
-using Account.Services;
+using Client.API.Models;
+using Client.API.Services;
 using Scalar.AspNetCore;
 
-namespace Account;
+namespace Client.API;
 
 public class Program
 {

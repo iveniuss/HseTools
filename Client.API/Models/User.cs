@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
 
-namespace Account.Models;
+namespace Client.API.Models;
 
 public class User: IdentityUser
 {

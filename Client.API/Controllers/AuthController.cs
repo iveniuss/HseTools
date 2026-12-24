@@ -1,11 +1,11 @@
-using Account.DTOs;
-using Account.Models;
+using Client.API.DTOs;
+using Client.API.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
-namespace Account.Controllers;
+namespace Client.API.Controllers;
 
 [ApiController]
 [Route("[controller]")]

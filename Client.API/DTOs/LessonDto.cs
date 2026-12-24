@@ -1,4 +1,4 @@
-namespace Account.Models;
+namespace Client.API.Models;
 
 public record LessonDto
 {

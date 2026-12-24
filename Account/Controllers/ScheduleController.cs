@@ -13,6 +13,9 @@ namespace Account.Controllers;
 public class ScheduleController(AppDbContext dbContext, ScheduleApiService apiService) : ControllerBase
 {
     [HttpGet("[action]")]
+    [ProducesResponseType<List<LessonDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> GetSchedule()
     {
         var user = await dbContext.Users

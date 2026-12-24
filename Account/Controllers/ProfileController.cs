@@ -14,7 +14,7 @@ namespace Account.Controllers;
 public class ProfileController(AppDbContext dbContext, ILogger<ProfileController> logger) : ControllerBase
 {
     [HttpGet]
-    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProfileResponse>(StatusCodes.Status200OK)]
     public IActionResult Get()
     {
         return Ok(new ProfileResponse(

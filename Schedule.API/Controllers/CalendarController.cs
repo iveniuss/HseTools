@@ -12,6 +12,9 @@ public class CalendarController(
     CalendarService calendar) : ControllerBase
 {
     [HttpGet]
+    [ProducesResponseType<FileContentResult>(StatusCodes.Status200OK, "text/calendar",
+        Description = "Schedule as an iCalendar file (schedule.ics)")]
+    [ProducesResponseType(typeof(void), StatusCodes.Status429TooManyRequests)]
     [EnableRateLimiting("calendar")]
     public async Task<IActionResult> Get([FromQuery] Dictionary<string, string> query)
     {
@@ -20,4 +23,4 @@ public class CalendarController(
 
         return File(Encoding.UTF8.GetBytes(ical), "text/calendar", "schedule.ics");
     }
-}  
+}

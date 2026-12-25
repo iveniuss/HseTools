@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.RateLimiting;
 using Schedule.API.Models;
 using Schedule.API.Services;
 using Schedule.Shared;
-using Schedule.Shared.Models;
 
 namespace Schedule.API.Controllers;
 
@@ -12,6 +11,8 @@ namespace Schedule.API.Controllers;
 public class ScheduleController(Repository repository, FilterService filter) : ControllerBase
 {
     [HttpGet]
+    [ProducesResponseType<List<LessonDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(void), StatusCodes.Status429TooManyRequests)]
     [EnableRateLimiting("calendar")]
     public async Task<IActionResult> Get([FromQuery] Dictionary<string, string> query)
     {

@@ -1,8 +1,9 @@
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.HttpOverrides;
-using Schedule.Shared;
 using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
 using Schedule.API.Services;
+using Schedule.Shared;
 
 namespace Schedule.API;
 
@@ -15,14 +16,12 @@ public class Program
         builder.Services.AddDbContext<Shared.Models.ScheduleContext>(options =>
             options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-        // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-        builder.Services.AddEndpointsApiExplorer();
-        builder.Services.AddSwaggerGen();
         builder.Services.AddScoped<Repository>();
         builder.Services.AddScoped<FilterService>();
         builder.Services.AddScoped<CalendarService>();
         builder.Services.AddControllers();
         builder.Services.AddCors();
+        builder.Services.AddOpenApi();
         
         builder.Services.AddRateLimiter(options =>
         {
@@ -61,17 +60,14 @@ public class Program
         app.UseRateLimiter();
         app.MapControllers();
 
-        // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())
         {
-            app.UseSwagger();
-            app.UseSwaggerUI();
+            app.MapOpenApi();
+            app.MapScalarApiReference(options => options.DisableAgent());
         }
 
         app.UseHttpsRedirection();
 
         app.Run();
-        
-
     }
 }

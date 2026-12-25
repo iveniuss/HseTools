@@ -1,6 +1,5 @@
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.HttpOverrides;
-using Microsoft.AspNetCore.OpenApi;
 using Scalar.AspNetCore;
 
 namespace Deadlines.API;
@@ -11,11 +10,9 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
 
-        builder.Services.AddEndpointsApiExplorer();
-        builder.Services.AddOpenApi();
-        
         builder.Services.AddControllers();
         builder.Services.AddCors();
+        builder.Services.AddOpenApi();
         builder.Services.AddHttpClient<Services.DeadlineParser>();
         builder.Services.AddSingleton<Services.CourseNamesProvider>();
         
@@ -55,7 +52,6 @@ public class Program
         app.UseRateLimiter();
         app.MapControllers();
 
-        // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())
         {
             app.MapOpenApi();
